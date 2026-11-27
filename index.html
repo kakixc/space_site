@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru" class="gate-open">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Солнечная система · интерактивный атлас</title>
+<meta name="description" content="Интерактивный атлас Солнечной системы: оррери с наклоном от курсора, зум колесом, карточки планет, скорость света и ваш возраст на других планетах.">
+<meta name="theme-color" content="#07080B">
+<meta property="og:title" content="Солнечная система · интерактивный атлас">
+<meta property="og:description" content="Восемь планет, реальные орбиты, настоящие цифры. Интерактивный атлас.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080B'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23E9A13B'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23EDE7DC' stroke-opacity='.35' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/unbounded-300-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/golos-text-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<a class="skip" href="#orbits">Перейти к содержанию</a>
+
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ЭКРАН ВХОДА -->
+<div class="gate" id="gate">
+  <div class="gate__glow" aria-hidden="true"></div>
+
+  <div class="gate__diagram" aria-hidden="true">
+    <div class="ring ring--1"><i class="ring__dot"></i></div>
+    <div class="ring ring--2"><i class="ring__dot"></i></div>
+    <div class="ring ring--3"><i class="ring__dot"></i></div>
+    <div class="gate__sun"></div>
+  </div>
+
+  <div class="gate__inner">
+    <p class="gate__eyebrow">HEXLAB · Новосибирск</p>
+    <h1 class="gate__title">Солнечная<br>система</h1>
+    <p class="gate__sub">Интерактивный атлас. Восемь планет, реальные орбиты и настоящие цифры.</p>
+    <div class="gate__actions">
+      <button class="btn btn--primary" id="enter" type="button">
+        Смотреть сайт
+        <span class="btn__icon" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M12 4H6M12 4v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
+      <a class="btn btn--ghost" href="https://t.me/HEXLAB0" target="_blank" rel="noopener">
+        Заказать 3D-печать
+        <span class="btn__icon btn__icon--ghost" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M12 4H6M12 4v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- НАВИГАЦИЯ -->
+<div class="topbar" id="topbar">
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="nav__mark" href="#orbits">
+      <span class="nav__dot" aria-hidden="true"></span>
+      <span class="nav__mark-long">Солнечная система</span>
+      <span class="nav__mark-short">Атлас</span>
+    </a>
+    <div class="nav__links">
+      <a href="#orbits">Атлас</a>
+      <a href="#flyby">Пролёт</a>
+      <a href="#planets">Планеты</a>
+      <a href="#light">Масштаб</a>
+      <a href="#missions">Хроника</a>
+    </div>
+    <a class="nav__cta" href="https://t.me/HEXLAB0" target="_blank" rel="noopener">
+      3D-печать
+      <span aria-hidden="true">↗</span>
+    </a>
+    <button class="nav__burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+  </nav>
+</div>
+
+<div class="menu" id="menu" hidden>
+  <a href="#orbits">Атлас</a>
+  <a href="#flyby">Пролёт</a>
+  <a href="#planets">Планеты</a>
+  <a href="#light">Масштаб</a>
+  <a href="#you">Ваш год</a>
+  <a href="#missions">Хроника</a>
+  <a class="menu__cta" href="https://t.me/HEXLAB0" target="_blank" rel="noopener">Заказать 3D-печать ↗</a>
+</div>
+
+<main>
+
+  <!-- ОРРЕРИ -->
+  <section class="hero" id="orbits">
+    <div class="shell hero__grid">
+      <div class="hero__copy">
+        <p class="label reveal">Атлас</p>
+        <h1 class="hero__title reveal" style="--i:1">Восемь планет<br>вокруг одной звезды</h1>
+        <p class="hero__sub reveal" style="--i:2">Восемь планет, одна звезда и расстояния, которые проще мерить временем, чем километрами.</p>
+        <dl class="stats reveal" style="--i:3">
+          <div><dt>Планет</dt><dd>8</dd></div>
+          <div><dt>Возраст</dt><dd>4,6 <span>млрд лет</span></dd></div>
+          <div><dt>Массы в Солнце</dt><dd>99,86<span>%</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="hero__scene reveal" style="--i:2">
+        <div class="scene-frame">
+          <canvas id="orrery" class="orrery" aria-label="Интерактивная схема Солнечной системы. Колесо мыши меняет масштаб, клик по планете открывает карточку."></canvas>
+          <p class="scene-hint">
+            <span class="scene-hint__dot" aria-hidden="true"></span>
+            Тяните — поворот · колесо — зум · клик — карточка
+          </p>
+          <div class="orrery__zoom">
+            <button class="zoom-btn" id="zoomOut" type="button" aria-label="Уменьшить масштаб">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+            <span class="zoom-val" id="zoomVal">100%</span>
+            <button class="zoom-btn" id="zoomIn" type="button" aria-label="Увеличить масштаб">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4v8M4 8h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРОЛЁТ -->
+  <section class="flyby" id="flyby">
+    <div class="flyby__sticky">
+      <div class="shell flyby__head">
+        <p class="label">Пролёт</p>
+        <h2 class="h2">Один рейс<br>через систему</h2>
+      </div>
+
+      <div class="flyby__stage" id="flybyStage" aria-hidden="true">
+        <div class="flyby__planet" data-i="0">
+          <canvas class="flyby__canvas" data-key="mercury"></canvas>
+          <span class="flyby__label">Меркурий</span>
+        </div>
+        <div class="flyby__planet" data-i="1">
+          <canvas class="flyby__canvas" data-key="venus"></canvas>
+          <span class="flyby__label">Венера</span>
+        </div>
+        <div class="flyby__planet" data-i="2">
+          <canvas class="flyby__canvas" data-key="earth"></canvas>
+          <span class="flyby__label">Земля</span>
+        </div>
+        <div class="flyby__planet" data-i="3">
+          <canvas class="flyby__canvas" data-key="mars"></canvas>
+          <span class="flyby__label">Марс</span>
+        </div>
+        <div class="flyby__planet" data-i="4">
+          <canvas class="flyby__canvas" data-key="jupiter"></canvas>
+          <span class="flyby__label">Юпитер</span>
+        </div>
+        <div class="flyby__planet" data-i="5">
+          <canvas class="flyby__canvas" data-key="saturn"></canvas>
+          <span class="flyby__label">Сатурн</span>
+        </div>
+        <div class="flyby__planet" data-i="6">
+          <canvas class="flyby__canvas" data-key="uranus"></canvas>
+          <span class="flyby__label">Уран</span>
+        </div>
+        <div class="flyby__planet" data-i="7">
+          <canvas class="flyby__canvas" data-key="neptune"></canvas>
+          <span class="flyby__label">Нептун</span>
+        </div>
+      </div>
+
+      <div class="shell flyby__hud">
+        <div class="flyby__bar"><span id="flybyBar"></span></div>
+        <div class="flyby__meta">
+          <span id="flybyName">Меркурий</span>
+          <span id="flybyAu">0,39 а.е.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЦИФРЫ -->
+  <section class="numbers" id="numbers">
+    <div class="shell">
+      <div class="numbers__head">
+        <div>
+          <p class="label reveal">Цифры</p>
+          <h2 class="h2 reveal" style="--i:1">Трудно представить</h2>
+        </div>
+        <p class="lead reveal" style="--i:2">Несколько величин, которые плохо помещаются в голове. Все проверяемые и взяты из открытых данных NASA.</p>
+      </div>
+
+      <div class="numbers__grid">
+        <article class="num-card reveal">
+          <p class="num-card__value">99,86<span>%</span></p>
+          <h3>массы системы</h3>
+          <p>Столько приходится на Солнце. Все восемь планет вместе весят меньше половины процента.</p>
+        </article>
+        <article class="num-card reveal" style="--i:1">
+          <p class="num-card__value">4:10<span>ч</span></p>
+          <h3>свет до Нептуна</h3>
+          <p>Солнечный свет доходит до Земли за 8 минут, а до Нептуна летит больше четырёх часов.</p>
+        </article>
+        <article class="num-card reveal" style="--i:2">
+          <p class="num-card__value">1,3<span>млн</span></p>
+          <h3>Земель в Солнце</h3>
+          <p>Если складывать Земли внутри Солнца, поместится примерно 1,3 миллиона штук.</p>
+        </article>
+        <article class="num-card reveal" style="--i:3">
+          <p class="num-card__value">3–22<span>мин</span></p>
+          <h3>задержка связи</h3>
+          <p>Сигнал с Марса идёт до Земли от 3 до 22 минут в зависимости от взаимного положения.</p>
+        </article>
+        <article class="num-card reveal">
+          <p class="num-card__value">2100<span>км/ч</span></p>
+          <h3>ветер на Нептуне</h3>
+          <p>Самые быстрые ветры в системе. На Земле рекорд около 400 км/ч.</p>
+        </article>
+        <article class="num-card reveal" style="--i:1">
+          <p class="num-card__value">0,69<span>г/см³</span></p>
+          <h3>плотность Сатурна</h3>
+          <p>Меньше плотности воды. Сатурн единственная планета, которая теоретически могла бы плавать.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- КАТАЛОГ ПЛАНЕТ -->
+  <section class="planets" id="planets">
+    <div class="shell planets__head">
+      <div>
+        <p class="label reveal">Каталог</p>
+        <h2 class="h2 reveal" style="--i:1">Восемь планет</h2>
+      </div>
+      <div class="planets__aside reveal" style="--i:2">
+        <p class="lead">Диаметры, сутки и годы по данным NASA Planetary Fact Sheet, округлённые до читаемого вида. Нажмите на планету, чтобы открыть карточку.</p>
+      </div>
+    </div>
+
+    <div class="rail" id="rail">
+      <article class="card" data-planet="mercury" tabindex="0" role="button" aria-label="Меркурий: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="mercury"></canvas>
+            <span class="card__num">01</span>
+          </div>
+          <h3>Меркурий</h3>
+          <p class="card__type">Скалистая, без атмосферы</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>4 879 км</dd></div>
+            <div><dt>Сутки</dt><dd>58,6 земных</dd></div>
+            <div><dt>Год</dt><dd>88 суток</dd></div>
+            <div><dt>Спутники</dt><dd>0</dd></div>
+            <div><dt>Средняя t</dt><dd>+167 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>0,39 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="venus" tabindex="0" role="button" aria-label="Венера: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="venus"></canvas>
+            <span class="card__num">02</span>
+          </div>
+          <h3>Венера</h3>
+          <p class="card__type">Плотные облака серной кислоты</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>12 104 км</dd></div>
+            <div><dt>Сутки</dt><dd>243 земных</dd></div>
+            <div><dt>Год</dt><dd>224,7 суток</dd></div>
+            <div><dt>Спутники</dt><dd>0</dd></div>
+            <div><dt>Средняя t</dt><dd>+464 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>0,72 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="earth" tabindex="0" role="button" aria-label="Земля: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="earth"></canvas>
+            <span class="card__num">03</span>
+          </div>
+          <h3>Земля</h3>
+          <p class="card__type">Жидкая вода, атмосфера, жизнь</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>12 742 км</dd></div>
+            <div><dt>Сутки</dt><dd>23 ч 56 мин</dd></div>
+            <div><dt>Год</dt><dd>365,25 суток</dd></div>
+            <div><dt>Спутники</dt><dd>1</dd></div>
+            <div><dt>Средняя t</dt><dd>+15 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>1,00 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="mars" tabindex="0" role="button" aria-label="Марс: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="mars"></canvas>
+            <span class="card__num">04</span>
+          </div>
+          <h3>Марс</h3>
+          <p class="card__type">Ржавая пыль и тонкий воздух</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>6 779 км</dd></div>
+            <div><dt>Сутки</dt><dd>24 ч 37 мин</dd></div>
+            <div><dt>Год</dt><dd>687 суток</dd></div>
+            <div><dt>Спутники</dt><dd>2</dd></div>
+            <div><dt>Средняя t</dt><dd>−65 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>1,52 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="jupiter" tabindex="0" role="button" aria-label="Юпитер: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="jupiter"></canvas>
+            <span class="card__num">05</span>
+          </div>
+          <h3>Юпитер</h3>
+          <p class="card__type">Газовый гигант, полосы облаков</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>139 820 км</dd></div>
+            <div><dt>Сутки</dt><dd>9 ч 56 мин</dd></div>
+            <div><dt>Год</dt><dd>11,86 лет</dd></div>
+            <div><dt>Спутники</dt><dd>95</dd></div>
+            <div><dt>Средняя t</dt><dd>−110 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>5,20 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="saturn" tabindex="0" role="button" aria-label="Сатурн: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="saturn"></canvas>
+            <span class="card__num">06</span>
+          </div>
+          <h3>Сатурн</h3>
+          <p class="card__type">Кольца льда шириной 280 000 км</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>116 460 км</dd></div>
+            <div><dt>Сутки</dt><dd>10 ч 42 мин</dd></div>
+            <div><dt>Год</dt><dd>29,45 лет</dd></div>
+            <div><dt>Спутники</dt><dd>146</dd></div>
+            <div><dt>Средняя t</dt><dd>−140 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>9,58 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="uranus" tabindex="0" role="button" aria-label="Уран: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="uranus"></canvas>
+            <span class="card__num">07</span>
+          </div>
+          <h3>Уран</h3>
+          <p class="card__type">Ледяной гигант на боку</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>50 724 км</dd></div>
+            <div><dt>Сутки</dt><dd>17 ч 14 мин</dd></div>
+            <div><dt>Год</dt><dd>84 года</dd></div>
+            <div><dt>Спутники</dt><dd>28</dd></div>
+            <div><dt>Средняя t</dt><dd>−195 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>19,2 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="card" data-planet="neptune" tabindex="0" role="button" aria-label="Нептун: открыть карточку">
+        <div class="card__in">
+          <div class="card__top">
+            <canvas class="card__canvas" data-key="neptune"></canvas>
+            <span class="card__num">08</span>
+          </div>
+          <h3>Нептун</h3>
+          <p class="card__type">Самый далёкий и самый ветреный</p>
+          <dl class="spec">
+            <div><dt>Диаметр</dt><dd>49 244 км</dd></div>
+            <div><dt>Сутки</dt><dd>16 ч 6 мин</dd></div>
+            <div><dt>Год</dt><dd>164,8 лет</dd></div>
+            <div><dt>Спутники</dt><dd>16</dd></div>
+            <div><dt>Средняя t</dt><dd>−200 °C</dd></div>
+            <div><dt>От Солнца</dt><dd>30,05 а.е.</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- СРАВНЕНИЕ РАЗМЕРОВ -->
+  <section class="compare" id="compare">
+    <div class="shell compare__grid">
+      <div class="compare__copy">
+        <p class="label reveal">Размер</p>
+        <h2 class="h2 reveal" style="--i:1">Насколько они разные</h2>
+        <p class="lead reveal" style="--i:2">Юпитер шире Земли в одиннадцать раз. Солнце шире Юпитера ещё в десять, поэтому его здесь нет: оно не поместится.</p>
+        <p class="compare__note reveal" style="--i:3">Ширина полосы пропорциональна диаметру. Земля принята за единицу.</p>
+      </div>
+
+      <div class="chart reveal" style="--i:2">
+        <div class="chart__row">
+          <span class="chart__name">Меркурий</span>
+          <div class="chart__bar"><i style="--w:0.0349"></i></div>
+          <span class="chart__val">0,38</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Марс</span>
+          <div class="chart__bar"><i style="--w:0.0532"></i></div>
+          <span class="chart__val">0,53</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Венера</span>
+          <div class="chart__bar"><i style="--w:0.0950"></i></div>
+          <span class="chart__val">0,95</span>
+        </div>
+        <div class="chart__row chart__row--earth">
+          <span class="chart__name">Земля</span>
+          <div class="chart__bar"><i style="--w:0.1"></i></div>
+          <span class="chart__val">1,00</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Нептун</span>
+          <div class="chart__bar"><i style="--w:0.3865"></i></div>
+          <span class="chart__val">3,86</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Уран</span>
+          <div class="chart__bar"><i style="--w:0.398"></i></div>
+          <span class="chart__val">3,98</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Сатурн</span>
+          <div class="chart__bar"><i style="--w:0.9139"></i></div>
+          <span class="chart__val">9,14</span>
+        </div>
+        <div class="chart__row">
+          <span class="chart__name">Юпитер</span>
+          <div class="chart__bar"><i style="--w:1"></i></div>
+          <span class="chart__val">11,0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВАШ ГОД -->
+  <section class="you" id="you">
+    <div class="shell">
+      <div class="you__head">
+        <div>
+          <p class="label reveal">Ваш год</p>
+          <h2 class="h2 reveal" style="--i:1">Сколько вам<br>на другой планете</h2>
+        </div>
+        <p class="lead reveal" style="--i:2">Год это один оборот вокруг Солнца. На Меркурии он короче трёх месяцев, на Нептуне тянется 165 лет. Подвиньте ползунок и выберите планету.</p>
+      </div>
+
+      <div class="calc reveal" style="--i:2">
+        <div class="calc__controls">
+          <div class="calc__field">
+            <label for="age">Возраст на Земле</label>
+            <div class="calc__row">
+              <input id="age" type="range" min="1" max="90" step="1" value="30">
+              <output id="ageOut" for="age">30 лет</output>
+            </div>
+          </div>
+
+          <div class="calc__field">
+            <span class="calc__legend">Планета</span>
+            <div class="chips" id="chips" role="radiogroup" aria-label="Выбор планеты">
+              <button type="button" class="chip is-on" role="radio" aria-checked="true" data-key="mercury">Меркурий</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="venus">Венера</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="earth">Земля</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="mars">Марс</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="jupiter">Юпитер</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="saturn">Сатурн</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="uranus">Уран</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-key="neptune">Нептун</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc__result" aria-live="polite">
+          <p class="label label--dim" id="calcLabel">На Меркурии вам</p>
+          <p class="calc__big" id="calcBig">125 лет</p>
+          <p class="calc__note" id="calcNote">Год на Меркурии длится 88 земных суток, а сутки почти вдвое длиннее года.</p>
+          <dl class="calc__facts">
+            <div><dt>Сила тяжести</dt><dd id="calcG">0,38 g</dd></div>
+            <div><dt>Длина года</dt><dd id="calcYear">88 суток</dd></div>
+            <div><dt>Ваш вес</dt><dd id="calcWeight">26 кг</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ХРОНИКА -->
+  <section class="missions" id="missions">
+    <div class="shell">
+      <div class="missions__head">
+        <div>
+          <p class="label reveal">Хроника</p>
+          <h2 class="h2 reveal" style="--i:1">Как мы туда добирались</h2>
+        </div>
+        <p class="lead reveal" style="--i:2">Шестьдесят девять лет между первым спутником и снимком рождения галактики. Каждый шаг расширял знакомую территорию.</p>
+      </div>
+
+      <ol class="timeline">
+        <li class="reveal">
+          <span class="timeline__year">1957</span>
+          <h3>Спутник-1</h3>
+          <p>Первый искусственный спутник, 83,6 кг и четыре антенны. Работал 21 день.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">1961</span>
+          <h3>Восток-1</h3>
+          <p>Юрий Гагарин делает один виток за 108 минут и возвращается.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">1969</span>
+          <h3>Аполлон-11</h3>
+          <p>Посадка в Море Спокойствия. Первые шаги человека вне Земли.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">1977</span>
+          <h3>Вояджеры</h3>
+          <p>Два аппарата уходят к внешним планетам и потом за пределы гелиосферы.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">1990</span>
+          <h3>Хаббл</h3>
+          <p>Телескоп на орбите. Без атмосферы изображения становятся резкими.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">2015</span>
+          <h3>New Horizons</h3>
+          <p>Плутон перестаёт быть точкой. Первые крупные планы ледяного мира.</p>
+        </li>
+        <li class="reveal">
+          <span class="timeline__year">2021</span>
+          <h3>Джеймс Уэбб</h3>
+          <p>Инфракрасный телескоп, который видит свет первых галактик.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<!-- КАРТОЧКА ПЛАНЕТЫ -->
+<div class="planet-modal" id="planetModal" hidden>
+  <div class="planet-modal__scrim" id="modalScrim"></div>
+  <div class="planet-modal__panel" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <button class="planet-modal__close" id="pmClose" type="button" aria-label="Закрыть карточку">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+
+    <div class="planet-modal__stage">
+      <canvas class="pm-canvas" id="pmCanvas" aria-hidden="true"></canvas>
+      <p class="pm-index" id="pmIndex">03 / 08</p>
+    </div>
+
+    <div class="planet-modal__body">
+      <p class="label" id="pmType">Скалистая планета</p>
+      <h2 class="pm-title" id="pmTitle">Земля</h2>
+      <p class="pm-lead" id="pmLead">Единственное известное место с жидкой водой на поверхности и жизнью.</p>
+
+      <dl class="pm-specs" id="pmSpecs"></dl>
+
+      <div class="pm-fact">
+        <span class="pm-fact__mark" aria-hidden="true">!</span>
+        <p id="pmFact">Свет идёт от Солнца до Земли 8 минут 20 секунд.</p>
+      </div>
+
+      <div class="pm-kids">
+        <p class="pm-kids__label">Если представить</p>
+        <p id="pmKids">Если Солнце это баскетбольный мяч, Земля будет горошиной в 26 метрах от него.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="shell footer__grid">
+    <div>
+      <p class="footer__brand">HEXLAB</p>
+      <p class="footer__text">Новосибирск. Печать деталей на 3D-принтере: прототипы, крепёж, мелкие серии.</p>
+      <div class="footer__links">
+        <a href="https://t.me/HEXLAB0" target="_blank" rel="noopener">Telegram ↗</a>
+        <a href="https://www.avito.ru/novosibirsk/predlozheniya_uslug/izgotovlenie_detaley_na_3d-printere_8090751038" target="_blank" rel="noopener">Avito ↗</a>
+      </div>
+    </div>
+    <div class="footer__right">
+      <p class="footer__note">Данные: NASA / JPL Planetary Fact Sheet.</p>
+      <p class="footer__note footer__note--dim">Атлас собран в 2026 году.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="scripts/scene.js" defer></script>
+<script src="scripts/main.js" defer></script>
+</body>
+</html>
