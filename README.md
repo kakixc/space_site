@@ -70,7 +70,4 @@ git push
 
 Pages пересоберётся автоматически, обычно меньше чем за минуту.
 
-## Контакты
 
-Telegram: <https://t.me/HEXLAB0>
-Avito: <https://www.avito.ru/novosibirsk/predlozheniya_uslug/izgotovlenie_detaley_na_3d-printere_8090751038>
